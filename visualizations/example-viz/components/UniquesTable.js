@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Spinner } from "nr1";
 
-const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCountColumn, maxUniqueValues }) => {
+const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCountColumn, maxUniqueValues, minUniqueCount }) => {
   const [expandedRows, setExpandedRows] = useState(new Set());
 
   const toggleRowExpansion = (itemId) => {
@@ -115,8 +115,13 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCount
     };
   });
 
-  // Filter out rows with zero unique members and sort by count (largest first)
-  const filteredTableData = tableData.filter(item => item.count > 0);
+  // Determine the effective minimum unique count:
+  // - Use 1 as default when minUniqueCount is undefined, null, or empty string
+  // - Use the provided value for any number (including 0)
+  const effectiveMinUniqueCount = (minUniqueCount === undefined || minUniqueCount === null || minUniqueCount === '') ? 1 : minUniqueCount;
+  
+  // Filter out rows based on minimum unique count threshold and sort by count (largest first)
+  const filteredTableData = tableData.filter(item => item.count >= effectiveMinUniqueCount);
   const sortedTableData = [...filteredTableData].sort((a, b) => b.count - a.count);
 
   // Determine the facet field name for the header
@@ -134,6 +139,9 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCount
         </h3>
         <p style={{ margin: '0', color: '#666', fontSize: '14px' }}>
           Showing {sortedTableData.length} facet{sortedTableData.length !== 1 ? 's' : ''}
+          {effectiveMinUniqueCount > 1 && (
+            <span> with at least {effectiveMinUniqueCount} unique value{effectiveMinUniqueCount !== 1 ? 's' : ''}</span>
+          )}
         </p>
       </div>
 

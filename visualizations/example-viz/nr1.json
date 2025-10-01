@@ -33,6 +33,12 @@
             "title": "Max Unique Values",
             "description": "Maximum number of unique values to display before showing '... x more' (set to 0 for no limit, defaults to 10)",
             "type": "number"
+        },
+        {
+            "name": "minUniqueCount",
+            "title": "Min Unique Count",
+            "description": "Minimum number of unique values required to display a row (rows with fewer unique values will be hidden, defaults to 1)",
+            "type": "number"
         }
     ]
 }
