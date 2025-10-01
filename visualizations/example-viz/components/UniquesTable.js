@@ -1,7 +1,60 @@
-import React from "react";
+import React, { useState } from "react";
 import { Table, TableHeader, TableHeaderCell, TableRow, TableRowCell, Spinner } from "nr1";
 
-const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCountColumn }) => {
+const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCountColumn, maxUniqueValues = 10 }) => {
+  const [expandedRows, setExpandedRows] = useState(new Set());
+
+  const toggleRowExpansion = (rowId) => {
+    const newExpandedRows = new Set(expandedRows);
+    if (newExpandedRows.has(rowId)) {
+      newExpandedRows.delete(rowId);
+    } else {
+      newExpandedRows.add(rowId);
+    }
+    setExpandedRows(newExpandedRows);
+  };
+
+  const renderUniqueValues = (item) => {
+    const isExpanded = expandedRows.has(item.id);
+    const valuesToShow = isExpanded ? item.allUniqueValues : item.truncatedUniqueValues;
+    const valuesText = valuesToShow.join(', ') || 'No unique values';
+
+    if (!item.hasMore) {
+      return valuesText;
+    }
+
+    return (
+      <span>
+        {valuesText}
+        {!isExpanded && (
+          <span
+            style={{
+              color: '#007e8a',
+              cursor: 'pointer',
+              textDecoration: 'underline',
+              marginLeft: '4px'
+            }}
+            onClick={() => toggleRowExpansion(item.id)}
+          >
+            ... {item.remainingCount} more
+          </span>
+        )}
+        {isExpanded && (
+          <span
+            style={{
+              color: '#007e8a',
+              cursor: 'pointer',
+              textDecoration: 'underline',
+              marginLeft: '4px'
+            }}
+            onClick={() => toggleRowExpansion(item.id)}
+          >
+            (show less)
+          </span>
+        )}
+      </span>
+    );
+  };
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '200px' }}>
@@ -38,19 +91,27 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCount
     const uniqueValues = item[uniquesKey] || [];
     const facetValue = item.facet || item[Object.keys(item).find(key => key !== uniquesKey && key !== 'facet')] || 'Unknown';
     
-    // Sort unique values alphabetically before joining
+    // Sort unique values alphabetically before processing
     const sortedUniqueValues = [...uniqueValues].sort();
+    
+    // Determine if truncation is needed
+    const hasMore = maxUniqueValues > 0 && sortedUniqueValues.length > maxUniqueValues;
+    const truncatedValues = hasMore ? sortedUniqueValues.slice(0, maxUniqueValues) : sortedUniqueValues;
     
     return {
       id: index,
       facetName: facetValue,
       count: uniqueValues.length,
-      uniqueValues: sortedUniqueValues.join(', ') || 'No unique values'
+      allUniqueValues: sortedUniqueValues,
+      truncatedUniqueValues: truncatedValues,
+      hasMore: hasMore,
+      remainingCount: hasMore ? sortedUniqueValues.length - maxUniqueValues : 0
     };
   });
 
-  // Sort table data by count (largest first)
-  const sortedTableData = [...tableData].sort((a, b) => b.count - a.count);
+  // Filter out rows with zero unique members and sort by count (largest first)
+  const filteredTableData = tableData.filter(item => item.count > 0);
+  const sortedTableData = [...filteredTableData].sort((a, b) => b.count - a.count);
 
   // Determine the facet field name for the header
   const firstItem = data[0] || {};
@@ -66,7 +127,7 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCount
           Unique Values by {facetFieldName}
         </h3>
         <p style={{ margin: '0', color: '#666', fontSize: '14px' }}>
-          Showing {tableData.length} facet{tableData.length !== 1 ? 's' : ''}
+          Showing {sortedTableData.length} facet{sortedTableData.length !== 1 ? 's' : ''}
         </p>
       </div>
 
@@ -86,7 +147,7 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCount
               <TableRowCell>{item.count}</TableRowCell>
             )}
             <TableRowCell style={{ wordBreak: 'break-word' }}>
-              {item.uniqueValues}
+              {renderUniqueValues(item)}
             </TableRowCell>
           </TableRow>
         )}
