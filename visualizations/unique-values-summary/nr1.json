@@ -1,7 +1,7 @@
 {
     "schemaType": "VISUALIZATION",
     "id": "unique-values-summary",
-    "displayName": "Consolidate Uniques",
+    "displayName": "Consolidated Uniques Table",
     "description": "Display unique values from NRQL uniques() queries in a consolidated table format",
     "configuration": [
         {
