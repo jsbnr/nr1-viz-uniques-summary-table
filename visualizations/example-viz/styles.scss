@@ -15,3 +15,18 @@
 .ErrorState-headingText {
     color: darkgrey;
 }
+
+// Completely disable all tooltips within our custom modal
+.unique-values-modal,
+.unique-values-modal * {
+    pointer-events: auto !important;
+}
+
+.unique-values-modal *[title]:not([title=""]) {
+    title: "" !important;
+}
+
+// Hide any tooltip that might appear over our modal
+.unique-values-modal ~ * {
+    z-index: 999 !important;
+}
