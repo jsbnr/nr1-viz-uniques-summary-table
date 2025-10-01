@@ -15,6 +15,12 @@
             "title": "NRQL Query",
             "description": "NRQL query using uniques() function with facet (e.g., 'SELECT uniques(attribute) FACET facetField FROM EventType')",
             "type": "nrql"
+        },
+        {
+            "name": "uniqueValuesColumnTitle",
+            "title": "Unique Values Column Title",
+            "description": "Custom title for the unique values column (defaults to 'Unique Values')",
+            "type": "string"
         }
     ]
 }

@@ -1,7 +1,7 @@
 import React from "react";
 import { Table, TableHeader, TableHeaderCell, TableRow, TableRowCell, Spinner } from "nr1";
 
-const UniquesTable = ({ data, loading, error }) => {
+const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle }) => {
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '200px' }}>
@@ -38,17 +38,23 @@ const UniquesTable = ({ data, loading, error }) => {
     const uniqueValues = item[uniquesKey] || [];
     const facetValue = item.facet || item[Object.keys(item).find(key => key !== uniquesKey && key !== 'facet')] || 'Unknown';
     
+    // Sort unique values alphabetically before joining
+    const sortedUniqueValues = [...uniqueValues].sort();
+    
     return {
       id: index,
       facetName: facetValue,
       count: uniqueValues.length,
-      uniqueValues: uniqueValues.join(', ') || 'No unique values'
+      uniqueValues: sortedUniqueValues.join(', ') || 'No unique values'
     };
   });
 
   // Determine the facet field name for the header
   const firstItem = data[0] || {};
   const facetFieldName = Object.keys(firstItem).find(key => key !== 'facet' && !key.startsWith('uniques.')) || 'Facet';
+  
+  // Use custom column title or default to "Unique Values"
+  const columnTitle = uniqueValuesColumnTitle || 'Unique Values';
 
   return (
     <div style={{ padding: '16px', height: '100%' }}>
@@ -65,7 +71,7 @@ const UniquesTable = ({ data, loading, error }) => {
         <TableHeader>
           <TableHeaderCell>{facetFieldName}</TableHeaderCell>
           <TableHeaderCell>Count</TableHeaderCell>
-          <TableHeaderCell>Unique Values</TableHeaderCell>
+          <TableHeaderCell>{columnTitle}</TableHeaderCell>
         </TableHeader>
 
         {({ item }) => (
