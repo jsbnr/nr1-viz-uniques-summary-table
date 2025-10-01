@@ -18,9 +18,9 @@ const Viz = ({ accountId, query, uniqueValuesColumnTitle, hideCountColumn, maxUn
       {({ width, height }) => {
         return (
           <div style={{ 
-            width: width - 16, 
-            height: height - 16,
-            margin: '8px'
+            width: width - 32, 
+            height: height - 32,
+            margin: '16px'
           }}>
             <UniquesTable 
               data={data} 
