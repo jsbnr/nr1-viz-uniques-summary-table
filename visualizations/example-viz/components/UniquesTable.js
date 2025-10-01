@@ -139,9 +139,6 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, hideCount
   return (
     <div style={{ padding: '16px', height: '100%' }}>
       <div style={{ marginBottom: '16px' }}>
-        <h3 style={{ margin: '0 0 8px 0', color: '#333' }}>
-          Unique Values by {facetFieldName}
-        </h3>
         <p style={{ margin: '0', color: '#666', fontSize: '14px' }}>
           Showing {sortedTableData.length} facet{sortedTableData.length !== 1 ? 's' : ''}
           {effectiveMinUniqueCount > 1 && (
