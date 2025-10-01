@@ -25,7 +25,7 @@
         {
             "name": "showCountColumn",
             "title": "Show Count Column",
-            "description": "Display the count column showing number of unique values per facet",
+            "description": "Display the count column showing number of unique values per facet (defaults to true, set to false to hide)",
             "type": "boolean"
         },
         {

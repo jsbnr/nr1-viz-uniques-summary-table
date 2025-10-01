@@ -130,6 +130,11 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCount
   
   // Use custom column title or default to "Unique Values"
   const columnTitle = uniqueValuesColumnTitle || 'Unique Values';
+  
+  // Determine if count column should be shown:
+  // - Show by default when showCountColumn is undefined, null, or empty
+  // - Hide only when explicitly set to false
+  const shouldShowCountColumn = showCountColumn !== false;
 
   return (
     <div style={{ padding: '16px', height: '100%' }}>
@@ -167,7 +172,7 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCount
           }}>
             {facetFieldName}
           </div>
-          {showCountColumn && (
+          {shouldShowCountColumn && (
             <div style={{ 
               flex: '0 0 100px', 
               padding: '12px 16px', 
@@ -205,7 +210,7 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCount
             }}>
               {item.facetName}
             </div>
-            {showCountColumn && (
+            {shouldShowCountColumn && (
               <div style={{ 
                 flex: '0 0 100px', 
                 padding: '12px 16px', 
