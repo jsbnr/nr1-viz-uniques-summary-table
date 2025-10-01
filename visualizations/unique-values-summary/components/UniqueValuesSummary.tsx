@@ -2,7 +2,7 @@ import React from "react";
 import { useProps } from "../context/VizPropsProvider";
 import { useNerdGraphQuery } from "../hooks/useNerdGraphQuery";
 
-const ExampleComponent = () => {
+const UniqueValuesSummary = () => {
   const vizProps = useProps();
   const { greeting, accountId, query } = vizProps;
   
@@ -18,4 +18,4 @@ const ExampleComponent = () => {
   );
 };
 
-export default ExampleComponent;
+export default UniqueValuesSummary;
