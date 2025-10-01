@@ -21,6 +21,12 @@
             "title": "Unique Values Column Title",
             "description": "Custom title for the unique values column (defaults to 'Unique Values')",
             "type": "string"
+        },
+        {
+            "name": "showCountColumn",
+            "title": "Show Count Column",
+            "description": "Display the count column showing number of unique values per facet",
+            "type": "boolean"
         }
     ]
 }

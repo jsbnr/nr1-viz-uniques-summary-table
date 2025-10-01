@@ -1,7 +1,7 @@
 import React from "react";
 import { Table, TableHeader, TableHeaderCell, TableRow, TableRowCell, Spinner } from "nr1";
 
-const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle }) => {
+const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCountColumn }) => {
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '200px' }}>
@@ -49,6 +49,9 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle }) => {
     };
   });
 
+  // Sort table data by count (largest first)
+  const sortedTableData = [...tableData].sort((a, b) => b.count - a.count);
+
   // Determine the facet field name for the header
   const firstItem = data[0] || {};
   const facetFieldName = Object.keys(firstItem).find(key => key !== 'facet' && !key.startsWith('uniques.')) || 'Facet';
@@ -67,17 +70,21 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle }) => {
         </p>
       </div>
 
-      <Table items={tableData}>
+      <Table items={sortedTableData}>
         <TableHeader>
           <TableHeaderCell>{facetFieldName}</TableHeaderCell>
-          <TableHeaderCell>Count</TableHeaderCell>
+          {showCountColumn && (
+            <TableHeaderCell>Count</TableHeaderCell>
+          )}
           <TableHeaderCell>{columnTitle}</TableHeaderCell>
         </TableHeader>
 
         {({ item }) => (
           <TableRow>
             <TableRowCell>{item.facetName}</TableRowCell>
-            <TableRowCell>{item.count}</TableRowCell>
+            {showCountColumn && (
+              <TableRowCell>{item.count}</TableRowCell>
+            )}
             <TableRowCell style={{ wordBreak: 'break-word' }}>
               {item.uniqueValues}
             </TableRowCell>
