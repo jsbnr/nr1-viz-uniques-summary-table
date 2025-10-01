@@ -17,7 +17,12 @@ const Viz = ({ accountId, query, uniqueValuesColumnTitle, hideCountColumn, maxUn
     <AutoSizer>
       {({ width, height }) => {
         return (
-          <div style={{ width, height }}>
+          <div style={{ 
+            width, 
+            height, 
+            padding: '8px', 
+            boxSizing: 'border-box' 
+          }}>
             <UniquesTable 
               data={data} 
               loading={loading} 
