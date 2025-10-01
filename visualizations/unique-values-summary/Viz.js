@@ -5,8 +5,24 @@ import EmptyState from "./components/EmptyState";
 import UniquesTable from "./components/UniquesTable";
 import { useUniquesQuery } from "./hooks/useUniquesQuery";
 
-const Viz = ({ accountId, query, uniqueValuesColumnTitle, hideCountColumn, maxUniqueValues, minUniqueCount }) => {
-  // return empty state if no query or account ID
+const Viz = ({ 
+  accountId, 
+  query, 
+  uniqueValuesColumnTitle, 
+  hideCountColumn, 
+  maxUniqueValues, 
+  minUniqueCount,
+  ignorePicker,
+  refreshInterval,
+  defaultSince
+}) => {
+  const { data, loading, error } = useUniquesQuery(accountId, query, {
+    ignorePicker,
+    refreshInterval,
+    defaultSince
+  });
+
+  // return empty state if no query or account ID, but still show errors if they exist
   if (!query || !accountId) {
     return (
       <AutoSizer>
@@ -18,14 +34,24 @@ const Viz = ({ accountId, query, uniqueValuesColumnTitle, hideCountColumn, maxUn
               height: height - 50
             }}
           >
-            <EmptyState />
+            {error ? (
+              <UniquesTable 
+                data={[]} 
+                loading={false} 
+                error={error}
+                uniqueValuesColumnTitle={uniqueValuesColumnTitle}
+                hideCountColumn={hideCountColumn}
+                maxUniqueValues={maxUniqueValues}
+                minUniqueCount={minUniqueCount}
+              />
+            ) : (
+              <EmptyState />
+            )}
           </div>
         )}
       </AutoSizer>
     );
   }
-
-  const { data, loading, error } = useUniquesQuery(accountId, query);
 
   return (
     <AutoSizer>

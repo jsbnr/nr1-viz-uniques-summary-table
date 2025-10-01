@@ -2,9 +2,8 @@ import { timeRangeToNrql } from "./timeRangeToNrql";
 
 const nrqlQuery = (query, timeRange, defaultSince, ignorePicker) => {
   if (ignorePicker === true) {
-    return (
-      query.replace(/(\r\n|\n|\r)/gm, " ").replace(/\\/g, "\\\\") + defaultSince
-    );
+    const cleanQuery = query.replace(/(\r\n|\n|\r)/gm, " ").replace(/\\/g, "\\\\");
+    return defaultSince ? `${cleanQuery} ${defaultSince}` : cleanQuery;
   } else {
     // Generate the time range part of the NRQL query
     const timeRangePart = timeRangeToNrql(timeRange);

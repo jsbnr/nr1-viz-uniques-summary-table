@@ -77,7 +77,7 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, hideCount
       <div style={{ padding: '20px', textAlign: 'center', color: '#666' }}>
         <h3>No data available</h3>
         <p>Make sure your NRQL query uses the uniques() function with a FACET clause.</p>
-        <p>Example: <code>SELECT uniques(attribute) FACET facetField FROM EventType</code></p>
+        <p>Example: <code>SELECT uniques(attribute) FROM EventType FACET facetField</code></p>
       </div>
     );
   }

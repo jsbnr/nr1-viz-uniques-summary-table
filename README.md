@@ -16,6 +16,9 @@ This visualization takes NRQL queries that use the `uniques()` function with fac
 - **Customizable**: Multiple configuration options to tailor the display to your needs
 - **Filtering**: Ability to filter out rows with too few unique values
 - **Sorting**: Results are sorted by count (highest first) for better data organization
+- **Enhanced Error Handling**: Displays GraphQL errors and query issues with helpful error messages
+- **Automatic Refresh**: Configurable refresh intervals for real-time data updates
+- **Time Range Control**: Option to ignore platform time picker and use custom time ranges
 
 ## Configuration Options
 
@@ -61,6 +64,30 @@ This visualization takes NRQL queries that use the `uniques()` function with fac
 - **Description**: Minimum number of unique values required for a row to be displayed
 - **Default**: 1 (show all rows with at least 1 unique value)
 - **Use Case**: Set to higher values to filter out facets with very few unique values, focusing on the most diverse data
+
+#### Ignore Time Picker
+- **Type**: Boolean (checkbox)
+- **Description**: Ignore the platform time picker and use the default since clause instead
+- **Default**: false (use platform time picker)
+- **Use Case**: Enable this when you want to use a fixed time range regardless of the dashboard's time picker setting
+
+#### Refresh Interval (seconds)
+- **Type**: Number input
+- **Description**: How often to refresh the data automatically
+- **Default**: 300 (5 minutes)
+- **Minimum**: 1 second
+- **Use Case**: Set to lower values for more frequent updates, or higher values to reduce query load
+
+#### Default Since Clause
+- **Type**: Text input
+- **Description**: Default time range to use when ignoring the time picker
+- **Default**: Empty (uses platform time picker)
+- **Format**: Must include SINCE/UNTIL keywords
+- **Examples**: 
+  - `SINCE 1 HOUR AGO`
+  - `SINCE 1 DAY AGO`
+  - `UNTIL 2 HOURS AGO`
+- **Use Case**: Combine with "Ignore Time Picker" to set a fixed time range for the query
 
 ## Example Queries
 

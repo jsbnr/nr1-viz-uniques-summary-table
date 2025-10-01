@@ -5,7 +5,12 @@ import { nerdGraphQuery } from "./utils/queries";
 
 const FETCH_INTERVAL_DEFAULT = 300; // fetch interval in s - 5 minutes
 
-export const useUniquesQuery = (accountId, query, ignorePicker = false, fetchInterval = FETCH_INTERVAL_DEFAULT, defaultSince = "") => {
+export const useUniquesQuery = (accountId, query, config = {}) => {
+  const { 
+    ignorePicker = false, 
+    refreshInterval = FETCH_INTERVAL_DEFAULT, 
+    defaultSince = "" 
+  } = config;
   const { timeRange } = useContext(PlatformStateContext);
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -30,6 +35,16 @@ export const useUniquesQuery = (accountId, query, ignorePicker = false, fetchInt
       try {
         const response = await NerdGraphQuery.query({ query: nrql, variables });
         
+        // Check for GraphQL errors in the response
+        if (response?.errors && response.errors.length > 0) {
+          const errorMessage = response.errors[0].message;
+          console.error("GraphQL error:", errorMessage);
+          setError(new Error(errorMessage));
+          setData([]);
+          setLoading(false);
+          return;
+        }
+        
         // For uniques() queries, the response structure is:
         // data.actor.account.result.results (array of objects)
         const results = response?.data?.actor?.account?.result?.results;
@@ -50,18 +65,18 @@ export const useUniquesQuery = (accountId, query, ignorePicker = false, fetchInt
 
     fetchData();
 
-    if (fetchInterval < 1) {
+    if (refreshInterval < 1) {
       console.log(
         `Fetch interval less than 1 second is not allowed. Setting to default: ${FETCH_INTERVAL_DEFAULT}s.`,
       );
       return;
     }
 
-    const fetchIntervalms = (fetchInterval || FETCH_INTERVAL_DEFAULT) * 1000;
+    const fetchIntervalms = (refreshInterval || FETCH_INTERVAL_DEFAULT) * 1000;
     const intervalId = setInterval(fetchData, fetchIntervalms);
 
     return () => clearInterval(intervalId);
-  }, [query, accountId, timeRange, fetchInterval, ignorePicker, defaultSince]);
+  }, [query, accountId, timeRange, refreshInterval, ignorePicker, defaultSince]);
 
   return { data, loading, error, lastUpdateStamp };
 };

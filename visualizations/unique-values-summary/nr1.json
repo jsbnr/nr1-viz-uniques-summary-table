@@ -13,7 +13,7 @@
         {
             "name": "query",
             "title": "NRQL Query",
-            "description": "NRQL query using uniques() function with facet (e.g., 'SELECT uniques(attribute) FACET facetField FROM EventType')",
+            "description": "NRQL query using uniques() function with facet (e.g., 'SELECT uniques(attribute) FROM EventType FACET facetField')",
             "type": "nrql"
         },
         {
@@ -39,6 +39,24 @@
             "title": "Min Unique Count",
             "description": "Minimum number of unique values required to display a row (rows with fewer unique values will be hidden, defaults to 1)",
             "type": "number"
+        },
+        {
+            "name": "ignorePicker",
+            "title": "Ignore Time Picker",
+            "description": "Ignore the platform time picker and use the default since clause instead (defaults to false)",
+            "type": "boolean"
+        },
+        {
+            "name": "refreshInterval",
+            "title": "Refresh Interval (seconds)",
+            "description": "How often to refresh the data in seconds (defaults to 300 seconds / 5 minutes, minimum 1 second)",
+            "type": "number"
+        },
+        {
+            "name": "defaultSince",
+            "title": "Default Since Clause",
+            "description": "Default time range to use when ignoring time picker. Include SINCE/UNTIL keywords (e.g., 'SINCE 1 HOUR AGO', 'SINCE 1 DAY AGO', 'UNTIL 2 HOURS AGO')",
+            "type": "string"
         }
     ]
 }
