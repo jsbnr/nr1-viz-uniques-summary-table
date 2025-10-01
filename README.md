@@ -6,7 +6,7 @@ A New Relic custom visualization that displays unique values from NRQL `uniques(
 
 This visualization takes NRQL queries that use the `uniques()` function with faceting and presents the results in a clean table format. Instead of showing raw query results, it consolidates unique values by facet and displays them in an organized way with optional count information.
 
-**Example Use Case**: If you have a query like `SELECT uniques(userAgent) FACET country FROM PageView`, this visualization will show each country with all the unique user agents found in that country, along with how many unique values were found.
+**Example Use Case**: If you have a query like `SELECT uniques(userAgentName) FROM PageView FACET countryCode`, this visualization will show each country code with all the unique user agent names found in that country, along with how many unique values were found.
 
 ## Features
 
@@ -30,7 +30,7 @@ This visualization takes NRQL queries that use the `uniques()` function with fac
 - **Type**: NRQL query builder
 - **Description**: Your NRQL query using the `uniques()` function with a `FACET` clause
 - **Required**: Yes
-- **Example**: `SELECT uniques(userAgent) FACET country FROM PageView`
+- **Example**: `SELECT uniques(userAgentName) FROM PageView FACET countryCode`
 - **Note**: The query must use both `uniques()` and `FACET` for the visualization to work properly
 
 ### Optional Settings
@@ -68,16 +68,16 @@ Here are some example NRQL queries that work well with this visualization:
 
 ```sql
 -- Unique user agents by country
-SELECT uniques(userAgent) FACET country FROM PageView
+SELECT uniques(userAgentName) FROM PageView FACET countryCode
 
 -- Unique error messages by application
-SELECT uniques(message) FACET appName FROM TransactionError
+SELECT uniques(message) FROM TransactionError FACET appName
 
 -- Unique URLs by referrer domain
-SELECT uniques(request.uri) FACET referrerDomain FROM PageView
+SELECT uniques(request.uri) FROM PageView FACET referrerDomain
 
 -- Unique database queries by service
-SELECT uniques(databaseCallStatement) FACET service.name FROM Span
+SELECT uniques(databaseCallStatement) FROM Span FACET service.name
 ```
 
 ## Installation
