@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Spinner } from "nr1";
 
-const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCountColumn, maxUniqueValues, minUniqueCount }) => {
+const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, hideCountColumn, maxUniqueValues, minUniqueCount }) => {
   const [expandedRows, setExpandedRows] = useState(new Set());
 
   const toggleRowExpansion = (itemId) => {
@@ -132,9 +132,9 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCount
   const columnTitle = uniqueValuesColumnTitle || 'Unique Values';
   
   // Determine if count column should be shown:
-  // - Show by default when showCountColumn is undefined, null, or empty
-  // - Hide only when explicitly set to false
-  const shouldShowCountColumn = showCountColumn !== false;
+  // - Show by default when hideCountColumn is undefined, null, or false
+  // - Hide only when explicitly set to true
+  const shouldShowCountColumn = !hideCountColumn;
 
   return (
     <div style={{ padding: '16px', height: '100%' }}>

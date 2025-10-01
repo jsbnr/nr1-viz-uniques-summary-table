@@ -5,7 +5,7 @@ import EmptyState from "./components/EmptyState";
 import UniquesTable from "./components/UniquesTable";
 import { useUniquesQuery } from "./hooks/useUniquesQuery";
 
-const Viz = ({ accountId, query, uniqueValuesColumnTitle, showCountColumn, maxUniqueValues, minUniqueCount }) => {
+const Viz = ({ accountId, query, uniqueValuesColumnTitle, hideCountColumn, maxUniqueValues, minUniqueCount }) => {
   // return empty state if no query or account ID
   if (!query || !accountId) {
     return <EmptyState />;
@@ -23,7 +23,7 @@ const Viz = ({ accountId, query, uniqueValuesColumnTitle, showCountColumn, maxUn
               loading={loading} 
               error={error}
               uniqueValuesColumnTitle={uniqueValuesColumnTitle}
-              showCountColumn={showCountColumn}
+              hideCountColumn={hideCountColumn}
               maxUniqueValues={maxUniqueValues}
               minUniqueCount={minUniqueCount}
             />

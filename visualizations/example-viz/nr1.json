@@ -23,9 +23,9 @@
             "type": "string"
         },
         {
-            "name": "showCountColumn",
-            "title": "Show Count Column",
-            "description": "Display the count column showing number of unique values per facet (defaults to true, set to false to hide)",
+            "name": "hideCountColumn",
+            "title": "Hide Count Column",
+            "description": "Hide the count column that shows number of unique values per facet (defaults to false, set to true to hide)",
             "type": "boolean"
         },
         {
