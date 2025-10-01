@@ -4,7 +4,7 @@ import { useNerdGraphQuery } from "../hooks/useNerdGraphQuery";
 
 const UniqueValuesSummary = () => {
   const vizProps = useProps();
-  const { greeting, accountId, query } = vizProps;
+  const { accountId, query } = vizProps;
   
   let data;
   if(query && query!="" && accountId && accountId!=""){ 
@@ -12,7 +12,6 @@ const UniqueValuesSummary = () => {
   }
   return (
         <>
-        <div>{greeting}</div>
         <div>AccountID: {accountId=="" ? "Not specified" : accountId} Results: {data ? data.length: "Loading..."}</div>
         </>
   );
