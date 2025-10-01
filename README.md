@@ -1,10 +1,121 @@
-# New Relic Custom Visualization Boilerplate
+# Consolidate Uniques - New Relic Custom Visualization
 
-This repo provides a starting boilerplate example for build a visualization. It comes with:
+A New Relic custom visualization that displays unique values from NRQL `uniques()` queries in a consolidated, easy-to-read table format.
 
-- a context provider for configuration propagation. 
-- a nerdGraph query handler
+## What It Does
 
+This visualization takes NRQL queries that use the `uniques()` function with faceting and presents the results in a clean table format. Instead of showing raw query results, it consolidates unique values by facet and displays them in an organized way with optional count information.
 
+**Example Use Case**: If you have a query like `SELECT uniques(userAgent) FACET country FROM PageView`, this visualization will show each country with all the unique user agents found in that country, along with how many unique values were found.
 
-Rememebr to `npm install` :)
+## Features
+
+- **Consolidated Display**: Groups unique values by facet in a readable table format
+- **Expandable Rows**: Long lists of unique values can be collapsed/expanded with "show more/less" functionality
+- **Count Information**: Optional column showing the number of unique values per facet
+- **Customizable**: Multiple configuration options to tailor the display to your needs
+- **Filtering**: Ability to filter out rows with too few unique values
+- **Sorting**: Results are sorted by count (highest first) for better data organization
+
+## Configuration Options
+
+### Required Settings
+
+#### Account ID
+- **Type**: Account ID selector
+- **Description**: The New Relic account ID to query data from
+- **Required**: Yes
+
+#### NRQL Query
+- **Type**: NRQL query builder
+- **Description**: Your NRQL query using the `uniques()` function with a `FACET` clause
+- **Required**: Yes
+- **Example**: `SELECT uniques(userAgent) FACET country FROM PageView`
+- **Note**: The query must use both `uniques()` and `FACET` for the visualization to work properly
+
+### Optional Settings
+
+#### Unique Values Column Title
+- **Type**: Text input
+- **Description**: Custom title for the column that displays unique values
+- **Default**: "Unique Values"
+- **Example**: "User Agents", "Error Messages", "URLs"
+
+#### Hide Count Column
+- **Type**: Boolean (checkbox)
+- **Description**: Hide the column that shows the number of unique values per facet
+- **Default**: false (count column is shown)
+- **Use Case**: Enable this if you only want to see the unique values without count information
+
+#### Max Unique Values
+- **Type**: Number input
+- **Description**: Maximum number of unique values to display before showing "... x more" link
+- **Default**: 10
+- **Special Values**:
+  - `0`: No limit (show all unique values)
+  - `> 0`: Show this many values, then provide expand/collapse functionality
+- **Use Case**: Set to a lower number for cleaner display, or 0 to always show everything
+
+#### Min Unique Count
+- **Type**: Number input
+- **Description**: Minimum number of unique values required for a row to be displayed
+- **Default**: 1 (show all rows with at least 1 unique value)
+- **Use Case**: Set to higher values to filter out facets with very few unique values, focusing on the most diverse data
+
+## Example Queries
+
+Here are some example NRQL queries that work well with this visualization:
+
+```sql
+-- Unique user agents by country
+SELECT uniques(userAgent) FACET country FROM PageView
+
+-- Unique error messages by application
+SELECT uniques(message) FACET appName FROM TransactionError
+
+-- Unique URLs by referrer domain
+SELECT uniques(request.uri) FACET referrerDomain FROM PageView
+
+-- Unique database queries by service
+SELECT uniques(databaseCallStatement) FACET service.name FROM Span
+```
+
+## Installation
+
+1. Clone this repository
+2. Run `npm install` to install dependencies
+3. Use `nr1 nerdpack:serve` to start the development server
+4. Navigate to New Relic One and add the visualization to your dashboard
+
+## Development
+
+This visualization is built using:
+- React for the UI components
+- New Relic One SDK for data fetching and platform integration
+- Custom hooks for NRQL query handling
+- Context providers for configuration management
+
+### Project Structure
+
+```
+visualizations/unique-values-summary/
+├── components/
+│   ├── EmptyState.tsx          # Shown when no query/account configured
+│   └── UniquesTable.js         # Main table component
+├── hooks/
+│   ├── useUniquesQuery.js      # Custom hook for data fetching
+│   └── utils/                  # Query utilities
+├── context/
+│   └── VizPropsProvider.tsx    # Configuration context
+├── Viz.js                      # Main visualization component
+├── nr1.json                    # Visualization configuration
+└── styles.scss                 # Custom styles
+```
+
+## Contributing
+
+When making changes:
+1. Test with various NRQL queries to ensure compatibility
+2. Update this README if adding new configuration options
+3. Follow the existing code style and patterns
+4. Commit changes with descriptive messages
