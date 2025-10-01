@@ -1,31 +1,31 @@
 import React, { useState } from "react";
-import { Table, TableHeader, TableHeaderCell, TableRow, TableRowCell, Spinner } from "nr1";
+import { Spinner } from "nr1";
 
-const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCountColumn, maxUniqueValues = 10 }) => {
+const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCountColumn, maxUniqueValues }) => {
   const [expandedRows, setExpandedRows] = useState(new Set());
 
-  const toggleRowExpansion = (rowId) => {
+  const toggleRowExpansion = (itemId) => {
     const newExpandedRows = new Set(expandedRows);
-    if (newExpandedRows.has(rowId)) {
-      newExpandedRows.delete(rowId);
+    if (newExpandedRows.has(itemId)) {
+      newExpandedRows.delete(itemId);
     } else {
-      newExpandedRows.add(rowId);
+      newExpandedRows.add(itemId);
     }
     setExpandedRows(newExpandedRows);
   };
 
   const renderUniqueValues = (item) => {
+    if (!item.hasMore) {
+      return item.truncatedUniqueValues.join(', ') || 'No unique values';
+    }
+
     const isExpanded = expandedRows.has(item.id);
     const valuesToShow = isExpanded ? item.allUniqueValues : item.truncatedUniqueValues;
     const valuesText = valuesToShow.join(', ') || 'No unique values';
 
-    if (!item.hasMore) {
-      return valuesText;
-    }
-
     return (
-      <span>
-        {valuesText}
+      <div>
+        <span>{valuesText}</span>
         {!isExpanded && (
           <span
             style={{
@@ -52,7 +52,7 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCount
             (show less)
           </span>
         )}
-      </span>
+      </div>
     );
   };
   if (loading) {
@@ -94,9 +94,15 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCount
     // Sort unique values alphabetically before processing
     const sortedUniqueValues = [...uniqueValues].sort();
     
+    // Determine the effective max unique values:
+    // - Use 10 as default when maxUniqueValues is undefined, null, or empty string
+    // - Use 0 (no limit) only when explicitly set to 0
+    // - Use the provided value for any positive number
+    const effectiveMaxUniqueValues = (maxUniqueValues === undefined || maxUniqueValues === null || maxUniqueValues === '') ? 10 : maxUniqueValues;
+    
     // Determine if truncation is needed
-    const hasMore = maxUniqueValues > 0 && sortedUniqueValues.length > maxUniqueValues;
-    const truncatedValues = hasMore ? sortedUniqueValues.slice(0, maxUniqueValues) : sortedUniqueValues;
+    const hasMore = effectiveMaxUniqueValues > 0 && sortedUniqueValues.length > effectiveMaxUniqueValues;
+    const truncatedValues = hasMore ? sortedUniqueValues.slice(0, effectiveMaxUniqueValues) : sortedUniqueValues;
     
     return {
       id: index,
@@ -105,7 +111,7 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCount
       allUniqueValues: sortedUniqueValues,
       truncatedUniqueValues: truncatedValues,
       hasMore: hasMore,
-      remainingCount: hasMore ? sortedUniqueValues.length - maxUniqueValues : 0
+      remainingCount: hasMore ? sortedUniqueValues.length - effectiveMaxUniqueValues : 0
     };
   });
 
@@ -131,27 +137,90 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, showCount
         </p>
       </div>
 
-      <Table items={sortedTableData}>
-        <TableHeader>
-          <TableHeaderCell>{facetFieldName}</TableHeaderCell>
+      <div style={{ 
+        border: '1px solid #e1e5e9', 
+        borderRadius: '4px', 
+        overflow: 'hidden',
+        backgroundColor: 'white'
+      }}>
+        {/* Custom Table Header */}
+        <div style={{
+          display: 'flex',
+          backgroundColor: '#f8f9fa',
+          borderBottom: '1px solid #e1e5e9',
+          fontWeight: '600',
+          fontSize: '14px',
+          color: '#495057'
+        }}>
+          <div style={{ 
+            flex: '1', 
+            padding: '12px 16px', 
+            borderRight: '1px solid #e1e5e9' 
+          }}>
+            {facetFieldName}
+          </div>
           {showCountColumn && (
-            <TableHeaderCell>Count</TableHeaderCell>
+            <div style={{ 
+              flex: '0 0 100px', 
+              padding: '12px 16px', 
+              borderRight: '1px solid #e1e5e9' 
+            }}>
+              Count
+            </div>
           )}
-          <TableHeaderCell>{columnTitle}</TableHeaderCell>
-        </TableHeader>
+          <div style={{ 
+            flex: '2', 
+            padding: '12px 16px' 
+          }}>
+            {columnTitle}
+          </div>
+        </div>
 
-        {({ item }) => (
-          <TableRow>
-            <TableRowCell>{item.facetName}</TableRowCell>
+        {/* Custom Table Body */}
+        {sortedTableData.map((item, index) => (
+          <div 
+            key={item.id}
+            style={{
+              display: 'flex',
+              borderBottom: index < sortedTableData.length - 1 ? '1px solid #e1e5e9' : 'none',
+              backgroundColor: index % 2 === 0 ? 'white' : '#f8f9fa',
+              minHeight: '44px',
+              alignItems: 'flex-start'
+            }}
+          >
+            <div style={{ 
+              flex: '1', 
+              padding: '12px 16px', 
+              borderRight: '1px solid #e1e5e9',
+              fontSize: '14px',
+              color: '#495057'
+            }}>
+              {item.facetName}
+            </div>
             {showCountColumn && (
-              <TableRowCell>{item.count}</TableRowCell>
+              <div style={{ 
+                flex: '0 0 100px', 
+                padding: '12px 16px', 
+                borderRight: '1px solid #e1e5e9',
+                fontSize: '14px',
+                color: '#495057'
+              }}>
+                {item.count}
+              </div>
             )}
-            <TableRowCell style={{ wordBreak: 'break-word' }}>
+            <div style={{ 
+              flex: '2', 
+              padding: '12px 16px',
+              fontSize: '14px',
+              color: '#495057',
+              wordBreak: 'break-word',
+              lineHeight: '1.4'
+            }}>
               {renderUniqueValues(item)}
-            </TableRowCell>
-          </TableRow>
-        )}
-      </Table>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
