@@ -15,17 +15,38 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, hideCount
   };
 
   const renderUniqueValues = (item) => {
+    const formatAndJoinValues = (values) => {
+      // First, convert empty strings to a readable format
+      const processedValues = values.map(value => value === '' ? 'empty_string' : value);
+      
+      return processedValues.map((value, index) => {
+        const isEmptyString = value === 'empty_string';
+        
+        return (
+          <span key={index}>
+            {isEmptyString ? (
+              <span style={{ fontStyle: 'italic', color: '#666' }}>empty_string</span>
+            ) : (
+              value
+            )}
+            {index < processedValues.length - 1 && ', '}
+          </span>
+        );
+      });
+    };
+
     if (!item.hasMore) {
-      return item.truncatedUniqueValues.join(', ') || 'No unique values';
+      const formattedValues = formatAndJoinValues(item.truncatedUniqueValues);
+      return formattedValues.length > 0 ? formattedValues : 'No unique values';
     }
 
     const isExpanded = expandedRows.has(item.id);
     const valuesToShow = isExpanded ? item.allUniqueValues : item.truncatedUniqueValues;
-    const valuesText = valuesToShow.join(', ') || 'No unique values';
+    const formattedValues = formatAndJoinValues(valuesToShow);
 
     return (
       <div>
-        <span>{valuesText}</span>
+        <span>{formattedValues.length > 0 ? formattedValues : 'No unique values'}</span>
         {!isExpanded && (
           <span
             style={{
@@ -85,14 +106,33 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, hideCount
   // Process the data to create table rows
   // The data structure is an array of objects like:
   // { facet: "store-cartservice", appName: "store-cartservice", "uniques.path": ["GetCart", "Check", ...] }
+  // OR when aliased: { facet: "store-cartservice", appName: "store-cartservice", "uniques": ["GetCart", "Check", ...] }
   const tableData = data.map((item, index) => {
-    // Find the uniques field (it will be named like "uniques.fieldName")
-    const uniquesKey = Object.keys(item).find(key => key.startsWith('uniques.'));
+    // Find the uniques field - it could be:
+    // 1. "uniques.fieldName" (non-aliased)
+    // 2. "uniques" (aliased)
+    // 3. Any other field name if aliased to something else
+    let uniquesKey = Object.keys(item).find(key => key.startsWith('uniques.'));
+    
+    // If no "uniques." field found, look for exact "uniques" field (aliased case)
+    if (!uniquesKey) {
+      uniquesKey = Object.keys(item).find(key => key === 'uniques');
+    }
+    
+    // If still no uniques field found, look for any field that contains an array (likely the uniques data)
+    if (!uniquesKey) {
+      uniquesKey = Object.keys(item).find(key => 
+        key !== 'facet' && 
+        Array.isArray(item[key])
+      );
+    }
+    
     const uniqueValues = item[uniquesKey] || [];
     const facetValue = item.facet || item[Object.keys(item).find(key => key !== uniquesKey && key !== 'facet')] || 'Unknown';
     
     // Sort unique values alphabetically before processing
-    const sortedUniqueValues = [...uniqueValues].sort();
+    // Ensure we handle all values including falsy ones properly
+    const sortedUniqueValues = [...uniqueValues].filter(val => val !== null && val !== undefined).sort();
     
     // Determine the effective max unique values:
     // - Use 10 as default when maxUniqueValues is undefined, null, or empty string
@@ -107,7 +147,7 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, hideCount
     return {
       id: index,
       facetName: facetValue,
-      count: uniqueValues.length,
+      count: sortedUniqueValues.length, // Use filtered array length for accurate count
       allUniqueValues: sortedUniqueValues,
       truncatedUniqueValues: truncatedValues,
       hasMore: hasMore,
@@ -126,7 +166,12 @@ const UniquesTable = ({ data, loading, error, uniqueValuesColumnTitle, hideCount
 
   // Determine the facet field name for the header
   const firstItem = data[0] || {};
-  const facetFieldName = Object.keys(firstItem).find(key => key !== 'facet' && !key.startsWith('uniques.')) || 'Facet';
+  const facetFieldName = Object.keys(firstItem).find(key => 
+    key !== 'facet' && 
+    !key.startsWith('uniques.') && 
+    key !== 'uniques' &&
+    !Array.isArray(firstItem[key])
+  ) || 'Facet';
   
   // Use custom column title or default to "Unique Values"
   const columnTitle = uniqueValuesColumnTitle || 'Unique Values';
